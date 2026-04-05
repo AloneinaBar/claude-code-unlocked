@@ -1,0 +1,99 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  lesson: number;
+  tier: 'free' | 'paid' | 'enterprise';
+  time: string;
+  description: string;
+  artifact?: string;
+  prevLesson?: { lesson: number; title: string; slug: string } | null;
+  nextLesson?: { lesson: number; title: string; slug: string } | null;
+}
+
+const { title, lesson, tier, time, description, artifact, prevLesson, nextLesson } = Astro.props;
+
+const tierLabel = { free: 'Free', paid: 'Paid', enterprise: 'Enterprise' }[tier];
+const kitFormUrl = 'https://app.kit.com/YOUR_FORM_ID'; // replace with real Kit form URL
+---
+
+<BaseLayout title={`Lesson ${lesson}: ${title}`} description={description}>
+  <main style="max-width: 760px; margin: 0 auto; padding: 3rem 1.5rem 5rem;">
+
+    <div style="margin-bottom: 2rem;">
+      <a href="/" style="color: var(--text-dim); font-size: 0.875rem;">← All lessons</a>
+    </div>
+
+    <header style="margin-bottom: 2.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <span style="color: var(--text-dim); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Lesson {lesson}</span>
+        <span class={`tier-badge tier-${tier}`}>{tierLabel}</span>
+        <span style="color: var(--text-dim); font-size: 0.8125rem;">{time}</span>
+      </div>
+      <h1 style="margin-bottom: 0.75rem;">{title}</h1>
+      <p style="color: var(--text-muted); font-size: 1.0625rem; line-height: 1.5;">{description}</p>
+    </header>
+
+    <article class="lesson-content">
+      <slot />
+    </article>
+
+    <!-- Download CTA -->
+    <div class="download-cta">
+      <div class="cta-text">
+        <strong>Download the ready-to-use files</strong>
+        <p>{artifact ? `Get the ${artifact} pre-built — drop it in and start using it today.` : 'Get every file from this lesson pre-built and ready to drop in.'}</p>
+      </div>
+      <a href={kitFormUrl} target="_blank" rel="noopener" class="btn">Download Free</a>
+    </div>
+
+    <!-- Lesson navigation -->
+    <nav style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+      {prevLesson ? (
+        <a href={`/lessons/${prevLesson.slug}`} class="btn btn-secondary" style="flex: 1; text-align: center;">
+          ← Lesson {prevLesson.lesson}: {prevLesson.title}
+        </a>
+      ) : <div />}
+      {nextLesson && (
+        <a href={`/lessons/${nextLesson.slug}`} class="btn" style="flex: 1; text-align: center;">
+          Lesson {nextLesson.lesson}: {nextLesson.title} →
+        </a>
+      )}
+    </nav>
+
+  </main>
+</BaseLayout>
+
+<style>
+.lesson-content :global(h2) {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 3rem;
+}
+.lesson-content :global(h2:first-child) {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+.lesson-content :global(img) {
+  max-width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin: 1.25rem 0;
+}
+.lesson-content :global(.step-number) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+</style>

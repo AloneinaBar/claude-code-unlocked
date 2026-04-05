@@ -1,0 +1,8 @@
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/env.d.ts
+
+.env
+*.key
+.DS_Store

@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allLessons = await getCollection('lessons');
+const publishedSlugs = new Set(allLessons.map(l => l.data.lesson));
+
+const LESSONS = [
+  { lesson: 1,  title: 'Your First 15 Minutes',                        tier: 'free',       time: '20 min',  description: 'Three slash commands installed and working.' },
+  { lesson: 2,  title: 'Claude Remembers (So You Don\'t Have To)',      tier: 'free',       time: '25 min',  description: 'A working CLAUDE.md for your current project.' },
+  { lesson: 3,  title: 'Never Lose Work Again',                         tier: 'free',       time: '20 min',  description: 'Your first checkpoint workflow configured.' },
+  { lesson: 4,  title: 'Claude From the Command Line',                  tier: 'free',       time: '25 min',  description: 'A shell script that uses Claude non-interactively.' },
+  { lesson: 5,  title: 'Your Personal AI Dev Environment',              tier: 'free',       time: '30 min',  description: 'A complete .claude/ setup you\'ll actually use every day.' },
+  { lesson: 6,  title: 'Skills — Teach Claude Your Way of Working',     tier: 'paid',       time: '45 min',  description: 'A custom skill for your most repetitive task.' },
+  { lesson: 7,  title: 'Subagents — Build a Team of One',               tier: 'paid',       time: '60 min',  description: 'Three specialist subagents ready to deploy.' },
+  { lesson: 8,  title: 'Hooks — Automate the Boring Parts',             tier: 'paid',       time: '60 min',  description: 'Three hooks that make bad habits structurally impossible.' },
+  { lesson: 9,  title: 'MCP — Give Claude Real-World Access',           tier: 'paid',       time: '60 min',  description: 'GitHub MCP configured. Claude reads and comments on PRs.' },
+  { lesson: 10, title: 'Plugins — Package Everything Into One Command', tier: 'paid',       time: '60 min',  description: 'A plugin that installs your full workflow in one command.' },
+  { lesson: 11, title: 'Automated Code Review Pipeline',                tier: 'paid',       time: '90 min',  description: 'A fully automated code review pipeline.' },
+  { lesson: 12, title: 'Security First',                                tier: 'enterprise', time: '75 min',  description: 'A security config template and audit hook system.' },
+  { lesson: 13, title: 'Governance at Scale',                           tier: 'enterprise', time: '60 min',  description: 'A team onboarding kit: CLAUDE.md, skills, install script.' },
+  { lesson: 14, title: 'Multi-Agent Architecture',                      tier: 'enterprise', time: '90 min',  description: 'A five-agent architecture diagram and implementation template.' },
+  { lesson: 15, title: 'CI/CD Integration',                             tier: 'enterprise', time: '90 min',  description: 'A working GitHub Actions workflow with Claude Code.' },
+  { lesson: 16, title: 'Enterprise Capstone',                           tier: 'enterprise', time: '2 hrs',   description: 'A production-ready DevOps automation blueprint.' },
+];
+
+const sections = [
+  { id: 1, label: 'Section 1: Your Personal Setup',       tier: 'free',       lessons: LESSONS.slice(0, 5) },
+  { id: 2, label: 'Section 2: From Assistant to System',  tier: 'paid',       lessons: LESSONS.slice(5, 11) },
+  { id: 3, label: 'Section 3: Enterprise',                tier: 'enterprise', lessons: LESSONS.slice(11) },
+];
+
+function slugFor(lesson: number) {
+  return String(lesson).padStart(2, '0');
+}
+---
+
+<BaseLayout title="Claude Code Unlocked">
+  <main>
+
+    <!-- Hero -->
+    <section style="max-width: 680px; margin: 0 auto; padding: 5rem 1.5rem 4rem; text-align: center;">
+      <h1 style="font-size: 2.75rem; margin-bottom: 1rem;">Claude Code <span style="color: var(--accent);">Unlocked</span></h1>
+      <p style="font-size: 1.1875rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.75rem;">
+        The official docs describe Claude Code.<br>This course shows you how to use it.
+      </p>
+      <p style="color: var(--text-dim); margin-bottom: 2rem;">16 lessons. All free.</p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/lessons/01" class="btn" style="font-size: 1rem; padding: 0.75rem 1.75rem;">Start Lesson 1 — Free</a>
+        <a href="https://gumroad.com/l/ccu-starter-pack" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 1rem; padding: 0.75rem 1.75rem;">Get the Starter Pack — $47</a>
+      </div>
+    </section>
+
+    <!-- What you get blurb -->
+    <section style="max-width: 680px; margin: 0 auto; padding: 0 1.5rem 4rem;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem;">
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">
+          You installed Claude Code. You ran a few prompts. And now you're using 10% of what it can do.
+        </p>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          The problem isn't Claude Code. It's that nobody shows you how slash commands, memory, subagents, hooks, and MCP fit together into a system that actually saves hours. This course does that.
+        </p>
+      </div>
+    </section>
+
+    <!-- Lessons -->
+    <section id="lessons" style="max-width: 760px; margin: 0 auto; padding: 0 1.5rem 6rem;">
+      {sections.map(section => (
+        <div style="margin-bottom: 3rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+            <h2 style="margin: 0; font-size: 1rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border: none; padding: 0;">{section.label}</h2>
+            <span class={`tier-badge tier-${section.tier}`}>{section.tier === 'free' ? 'Free' : section.tier === 'paid' ? 'Paid' : 'Enterprise'}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            {section.lessons.map(l => {
+              const isPublished = publishedSlugs.has(l.lesson);
+              const slug = slugFor(l.lesson);
+              return (
+                <div style={`background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; display: flex; align-items: flex-start; gap: 1rem; ${!isPublished ? 'opacity: 0.5;' : ''}`}>
+                  <span style="color: var(--text-dim); font-size: 0.75rem; font-weight: 600; min-width: 2rem; padding-top: 0.15rem;">{String(l.lesson).padStart(2, '0')}</span>
+                  <div style="flex: 1;">
+                    {isPublished
+                      ? <a href={`/lessons/${slug}`} style="color: var(--text); font-weight: 600; font-size: 0.9375rem;">{l.title}</a>
+                      : <span style="color: var(--text); font-weight: 600; font-size: 0.9375rem;">{l.title}</span>
+                    }
+                    <p style="color: var(--text-dim); font-size: 0.8125rem; margin: 0.2rem 0 0;">{l.description}</p>
+                  </div>
+                  <span style="color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; padding-top: 0.15rem;">{l.time}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- Bottom CTA -->
+    <section style="background: var(--bg-card); border-top: 1px solid var(--border); padding: 4rem 1.5rem; text-align: center;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 0.75rem; border: none; padding: 0;">Want the done-for-you version?</h2>
+      <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 1.75rem;">Every file from every lesson — slash commands, CLAUDE.md templates, skills, hooks, subagents, GitHub Actions workflow. Pre-built. Drop it in and start using it today.</p>
+      <a href="https://gumroad.com/l/ccu-starter-pack" target="_blank" rel="noopener" class="btn" style="font-size: 1rem; padding: 0.75rem 1.75rem;">Get the Starter Pack — $47</a>
+      <p style="color: var(--text-dim); font-size: 0.8125rem; margin-top: 1.25rem;">
+        Need it built for your team? <a href="https://betterstory.co" target="_blank" rel="noopener">Talk to BetterStory →</a>
+      </p>
+    </section>
+
+  </main>
+</BaseLayout>
