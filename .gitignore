@@ -3,6 +3,9 @@ site/dist/
 site/.astro/
 site/src/env.d.ts
 
+.omc/
+site/.omc/
+*.zip
 .env
 *.key
 .DS_Store

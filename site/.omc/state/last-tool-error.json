@@ -1,7 +1,0 @@
-{
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"cd /Users/kmo/PersonalProjects/claude-unlocked && git status 2>&1 && echo \\\"---\\\" && gh auth status 2>&1 | head -5\",\"description\":\"Check git status and GitHub auth\"}",
-  "error": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
-  "timestamp": "2026-04-05T18:21:50.796Z",
-  "retry_count": 1
-}
